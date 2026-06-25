@@ -1,0 +1,20 @@
+# Python bytecode / caches
+__pycache__/
+*.pyc
+
+# Per-run artifacts from the guardrail scripts (state, STOP, counters, ledgers
+# generated during live runs — the shipped examples keep their own committed
+# copies in example/).
+breaker.state.json
+breaker.STOP
+.green-gate-iter
+LOOP-LEDGER.md
+
+# But DO keep the committed example artifacts:
+!/**/example/breaker.state.json
+!/**/example/breaker.STOP
+!/**/example/LOOP-LEDGER.md
+
+# Temp files from example run scripts
+.*.tmp
+.run.tmp

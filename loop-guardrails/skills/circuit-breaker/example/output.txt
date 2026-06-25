@@ -1,0 +1,113 @@
+=== circuit-breaker proof-of-run ===
+guard: /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py
+config: /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/breaker.config.json
+state: /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json
+stop: /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP
+
+$ python3 /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py --help
+usage: guard.py [-h] [--config CONFIG] [--state STATE] [--stop STOP]
+                {record,check,reset} ...
+
+Circuit breaker for agent loops. Tracks iterations, cost, consecutive
+failures, and repeated (tool+args) calls in a JSON state file. On breach
+prints a reason, writes a STOP file, and exits 2 so a hook can abort the loop.
+
+positional arguments:
+  {record,check,reset}
+    record              log one iteration into state
+    check               evaluate limits; exit 2 + STOP on breach
+    reset               clear state to a fresh starting point
+
+options:
+  -h, --help            show this help message and exit
+  --config CONFIG       path to breaker.config.json (default: next to
+                        guard.py)
+  --state STATE         path to the JSON state file (default: next to
+                        guard.py)
+  --stop STOP           path to the STOP file written on breach (default: next
+                        to guard.py)
+(exit=0)
+
+$ python3 /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py --config /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/breaker.config.json --state /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json --stop /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP reset
+reset: state cleared at /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json
+(exit=0)
+
+$ python3 /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py --config /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/breaker.config.json --state /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json --stop /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP record --tool read --args example/sample-repo/calc/core.py --status pass --cost 0.10
+record: iter=1 cost=0.1000 consec_fail=0 tool=read hash=72ce5c4d3972
+(exit=0)
+
+$ python3 /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py --config /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/breaker.config.json --state /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json --stop /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP record --tool edit --args example/sample-repo/calc/core.py --status pass --cost 0.20
+record: iter=2 cost=0.3000 consec_fail=0 tool=edit hash=2cb8c9c37617
+(exit=0)
+
+$ python3 /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py --config /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/breaker.config.json --state /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json --stop /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP record --tool grep --args pattern=TODO path=example/sample-repo --status pass --cost 0.05
+record: iter=3 cost=0.3500 consec_fail=0 tool=grep hash=6dc44ed7e7d4
+(exit=0)
+
+$ python3 /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py --config /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/breaker.config.json --state /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json --stop /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP record --tool grep --args pattern=TODO path=example/sample-repo --status pass --cost 0.05
+record: iter=4 cost=0.4000 consec_fail=0 tool=grep hash=6dc44ed7e7d4
+(exit=0)
+
+$ python3 /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py --config /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/breaker.config.json --state /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json --stop /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP record --tool grep --args pattern=TODO path=example/sample-repo --status pass --cost 0.05
+record: iter=5 cost=0.4500 consec_fail=0 tool=grep hash=6dc44ed7e7d4
+(exit=0)
+
+$ python3 /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py --config /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/breaker.config.json --state /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json --stop /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP check
+STOP: no_progress breached: tool=grep args='pattern=TODO path=example/sample-repo' repeated 3 times in last 10
+stop_file: /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP
+(exit=2)
+
+$ cat /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP
+circuit-breaker STOP
+reason: no_progress breached: tool=grep args='pattern=TODO path=example/sample-repo' repeated 3 times in last 10
+
+$ python3 /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py --config /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/breaker.config.json --state /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json --stop /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP reset
+reset: state cleared at /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json
+(exit=0)
+
+$ python3 /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py --config /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/breaker.config.json --state /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json --stop /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP record --tool exec --args pytest example/sample-repo/tests --status fail --cost 0.15
+record: iter=1 cost=0.1500 consec_fail=1 tool=exec hash=2595a71c4782
+(exit=0)
+
+$ python3 /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py --config /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/breaker.config.json --state /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json --stop /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP record --tool exec --args pytest example/sample-repo/tests --status fail --cost 0.15
+record: iter=2 cost=0.3000 consec_fail=2 tool=exec hash=2595a71c4782
+(exit=0)
+
+$ python3 /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py --config /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/breaker.config.json --state /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json --stop /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP record --tool exec --args pytest example/sample-repo/tests --status fail --cost 0.15
+record: iter=3 cost=0.4500 consec_fail=3 tool=exec hash=2595a71c4782
+(exit=0)
+
+$ python3 /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/guard.py --config /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/breaker.config.json --state /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json --stop /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP check
+STOP: max_consecutive_failures breached: 3 >= 3
+stop_file: /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP
+(exit=2)
+
+$ cat /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.STOP
+circuit-breaker STOP
+reason: max_consecutive_failures breached: 3 >= 3
+
+$ cat /Users/avi/Loops4You/loop-guardrails/skills/circuit-breaker/example/breaker.state.json
+{
+  "consecutive_failures": 3,
+  "cumulative_cost_usd": 0.45,
+  "iteration_count": 3,
+  "recent_hashes": [
+    {
+      "args": "pytest example/sample-repo/tests",
+      "hash": "2595a71c478233e8d2dac141a7045642ff610af45dd41faa7716984c60bddfc4",
+      "tool": "exec"
+    },
+    {
+      "args": "pytest example/sample-repo/tests",
+      "hash": "2595a71c478233e8d2dac141a7045642ff610af45dd41faa7716984c60bddfc4",
+      "tool": "exec"
+    },
+    {
+      "args": "pytest example/sample-repo/tests",
+      "hash": "2595a71c478233e8d2dac141a7045642ff610af45dd41faa7716984c60bddfc4",
+      "tool": "exec"
+    }
+  ]
+}
+
+=== end proof-of-run ===

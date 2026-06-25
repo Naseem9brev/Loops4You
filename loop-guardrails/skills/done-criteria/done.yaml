@@ -1,0 +1,60 @@
+# done-criteria: machine-checked definition of "done".
+#
+# A task is DONE only when EVERY criterion below passes. Each criterion has:
+#   id          : short, stable, kebab-case identifier (used in output)
+#   description : human-readable statement of what "done" means here
+#   check       : one of the three check forms below
+#
+# Check forms (exactly one `type` per check):
+#
+#   1) Shell command that MUST exit 0:
+#        type: shell
+#        command: "python3 -m unittest discover -s tests"
+#        cwd: "."            # optional, relative to done.yaml's directory
+#        env:                # optional, extra environment variables
+#          PYTHONPATH: "."
+#
+#   2) File (or directory) that MUST exist:
+#        type: file_exists
+#        path: "calc/__init__.py"   # relative to done.yaml's directory
+#
+#   3) Grep that MUST match (or, with negate: true, MUST NOT match):
+#        type: grep
+#        pattern: "TODO|FIXME"
+#        path: "src"                 # file or directory, relative to done.yaml
+#        negate: false               # true => pattern must NOT appear anywhere
+#        ignore:                     # optional list of regexes; matching paths skipped
+#          - "\.pyc$"
+#
+# Notes:
+#   - Paths are resolved relative to the directory containing done.yaml unless
+#     a check sets `cwd` (shell) or an absolute path (file_exists/grep).
+#   - Keep checks hermetic: no network, no external installs. They must be
+#     reproducible on every run.
+#   - A model claiming "done" without a green verify_done.py run does NOT count.
+
+criteria:
+  - id: unit-tests-pass
+    description: "All unit tests pass via unittest discovery."
+    check:
+      type: shell
+      command: "python3 -m unittest discover -s tests"
+      cwd: "."
+      env:
+        PYTHONPATH: "."
+
+  - id: calc-package-init-exists
+    description: "The calc package is importable (calc/__init__.py exists)."
+    check:
+      type: file_exists
+      path: "calc/__init__.py"
+
+  - id: no-leftover-todos
+    description: "No TODO/FIXME markers remain in calc source."
+    check:
+      type: grep
+      pattern: "TODO|FIXME"
+      path: "calc"
+      negate: true
+      ignore:
+        - "\\.pyc$"

@@ -1,0 +1,46 @@
+install: checking environment...
+install:   python3: Python 3.14.2
+install:   git:     git version 2.50.1 (Apple Git-155)
+install: installing skills into: /tmp/lg-generic/myrepo/.agent/skills
+install:   installed skill: circuit-breaker
+install:   installed skill: done-criteria
+install:   installed skill: green-gate
+install:   installed skill: loop-ledger
+install:   installed skill: night-shift-report
+install: making scripts executable...
+install:   marked 6 script(s) executable
+
+install: MANUAL WIRING REQUIRED for --agent generic
+--------------------------------------------------
+No automatic hook config is supported for 'generic'. Add these two hooks
+manually to your agent's per-iteration hook config (run a shell command
+before/after each iteration or tool call):
+
+  1) PRE-ITERATION (circuit-breaker) — abort the loop on exit 2:
+       python3 "/tmp/lg-generic/myrepo/.agent/skills/circuit-breaker/guard.py" \
+         --config "/tmp/lg-generic/myrepo/.agent/skills/circuit-breaker/breaker.config.json" \
+         --state "$LOOP_RUN_DIR/breaker.state.json" \
+         --stop "$LOOP_RUN_DIR/breaker.STOP" check
+     (exit 0 = continue, exit 2 = breach -> STOP the loop)
+
+  2) POST-ITERATION (green-gate) — checkpoint on green, rollback on red:
+       "/tmp/lg-generic/myrepo/.agent/skills/green-gate/gate.sh"
+     (exit 0 = checkpoint committed, exit 1 = verify failed -> rolled back)
+
+Set $LOOP_RUN_DIR to a writable working directory where state files live
+(outside your repo's tracked source is fine).
+
+
+install: DONE
+=========
+Agent:           generic
+Target repo:     /tmp/lg-generic/myrepo
+Skills dir:      /tmp/lg-generic/myrepo/.agent/skills
+Skills installed: circuit-breaker done-criteria green-gate loop-ledger night-shift-report
+Scripts chmod'd: 6
+Hooks:           manual wiring printed above (see MANUAL WIRING REQUIRED)
+
+Next steps:
+  1. Author a done.yaml in your repo (see skills/done-criteria/done.yaml).
+  2. Point \$LOOP_RUN_DIR at a writable dir for breaker/ledger state.
+  3. Run your guarded loop. See README.md for the full quickstart.

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "command": "python3 \"/tmp/lg-install-test/myrepo/.claude/skills/circuit-breaker/guard.py\" --config \"/tmp/lg-install-test/myrepo/.claude/skills/circuit-breaker/breaker.config.json\" --state \"$LOOP_RUN_DIR/breaker.state.json\" --stop \"$LOOP_RUN_DIR/breaker.STOP\" check"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "command": "\"/tmp/lg-install-test/myrepo/.claude/skills/green-gate/gate.sh\""
+      }
+    ]
+  }
+}

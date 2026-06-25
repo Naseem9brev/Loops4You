@@ -1,0 +1,79 @@
+=== loop-ledger proof-of-run ===
+ledger.py : /Users/avi/Loops4You/loop-guardrails/skills/loop-ledger/example/../ledger.py
+work dir  : /Users/avi/Loops4You/loop-guardrails/skills/loop-ledger/example/sample-repo
+ledger    : /Users/avi/Loops4You/loop-guardrails/skills/loop-ledger/example/sample-repo/LOOP-LEDGER.md
+python    : Python 3.14.2
+
+=== step 1: reset fresh LOOP-LEDGER.md ===
+removed old ledger (if any).
+
+=== step 2: append 3 near-identical entries ===
+appended iteration 1 to /Users/avi/Loops4You/loop-guardrails/skills/loop-ledger/example/sample-repo/LOOP-LEDGER.md (result=fail)
+appended iteration 2 to /Users/avi/Loops4You/loop-guardrails/skills/loop-ledger/example/sample-repo/LOOP-LEDGER.md (result=fail)
+appended iteration 3 to /Users/avi/Loops4You/loop-guardrails/skills/loop-ledger/example/sample-repo/LOOP-LEDGER.md (result=fail)
+
+=== step 3: run stuck (expect exit 3) ===
+stuck: pairwise similarities = 0.900, 0.900, 0.818; min = 0.818; threshold = 0.80
+no progress — stop and ask
+stuck exit code = 3
+
+=== step 4: tail 3 ===
+
+## Iteration 1
+- timestamp: 2026-06-25T16:54:04+00:00
+- intent: fix the multiply test failure
+- action_taken: edit core.py multiply function
+- result: fail
+- evidence: test_multiply_fails still fails
+- next_step: check return statement
+
+## Iteration 2
+- timestamp: 2026-06-25T16:54:04+00:00
+- intent: fix the multiply test failure
+- action_taken: edit core.py multiply function now
+- result: fail
+- evidence: still failing after edit
+- next_step: try returning a*b
+
+## Iteration 3
+- timestamp: 2026-06-25T16:54:04+00:00
+- intent: fix the multiply test failure
+- action_taken: edit core.py multiply function again
+- result: fail
+- evidence: no change in test result
+- next_step: review imports
+
+=== step 5: generated LOOP-LEDGER.md ===
+# LOOP-LEDGER
+
+Append-only iteration ledger. See LOOP-LEDGER.md format spec.
+
+## Iteration 1
+- timestamp: 2026-06-25T16:54:04+00:00
+- intent: fix the multiply test failure
+- action_taken: edit core.py multiply function
+- result: fail
+- evidence: test_multiply_fails still fails
+- next_step: check return statement
+
+
+## Iteration 2
+- timestamp: 2026-06-25T16:54:04+00:00
+- intent: fix the multiply test failure
+- action_taken: edit core.py multiply function now
+- result: fail
+- evidence: still failing after edit
+- next_step: try returning a*b
+
+
+## Iteration 3
+- timestamp: 2026-06-25T16:54:04+00:00
+- intent: fix the multiply test failure
+- action_taken: edit core.py multiply function again
+- result: fail
+- evidence: no change in test result
+- next_step: review imports
+
+
+=== done ===
+stuck exit code = 3 (3 = stuck, as required)

@@ -1,0 +1,29 @@
+# Example done.yaml for the done-criteria skill.
+# Paths are resolved relative to THIS file's directory, so this file is
+# portable: drop it next to any repo and point verify_done.py at it.
+
+criteria:
+  - id: unit-tests-pass
+    description: "All unit tests pass via unittest discovery."
+    check:
+      type: shell
+      command: "python3 -m unittest discover -s tests"
+      cwd: "sample-repo"
+      env:
+        PYTHONPATH: "."
+
+  - id: calc-package-init-exists
+    description: "The calc package is importable (calc/__init__.py exists)."
+    check:
+      type: file_exists
+      path: "sample-repo/calc/__init__.py"
+
+  - id: no-leftover-todos
+    description: "No TODO/FIXME markers remain in calc source."
+    check:
+      type: grep
+      pattern: "TODO|FIXME"
+      path: "sample-repo/calc"
+      negate: true
+      ignore:
+        - "\\.pyc$"
