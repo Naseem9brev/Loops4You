@@ -1,0 +1,24 @@
+[ ] unit-tests-pass -- All unit tests pass via unittest discovery.
+    type: shell | exit 1
+    | .F
+    | ======================================================================
+    | FAIL: test_multiply_fails (test_calc.TestMultiply.test_multiply_fails)
+    | ----------------------------------------------------------------------
+    | Traceback (most recent call last):
+    |   File "/Users/avi/Loops4You/loop-guardrails/skills/done-criteria/example/sample-repo/tests/test_calc.py", line 17, in test_multiply_fails
+    |     self.assertEqual(multiply(2, 3), 6)
+    |     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+    | AssertionError: 5 != 6
+    | 
+    | ----------------------------------------------------------------------
+    | Ran 2 tests in 0.000s
+    | 
+    | FAILED (failures=1)
+[x] calc-package-init-exists -- The calc package is importable (calc/__init__.py exists).
+    type: file_exists | file: /Users/avi/Loops4You/loop-guardrails/skills/done-criteria/example/sample-repo/calc/__init__.py
+    | /Users/avi/Loops4You/loop-guardrails/skills/done-criteria/example/sample-repo/calc/__init__.py
+[x] no-leftover-todos -- No TODO/FIXME markers remain in calc source.
+    type: grep | no matches for /TODO|FIXME/ (as required)
+
+RESULT: 1/3 FAILED -- NOT done.
+EXIT=1

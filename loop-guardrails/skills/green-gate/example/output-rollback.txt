@@ -1,0 +1,51 @@
+############################################################
+# (a) ROLLBACK: failing verify -> rollback uncommitted work #
+############################################################
+
+>>> git log before
+87d169a initial
+
+>>> git status before
+(clean)
+
+>>> making a throwaway uncommitted change (junk file + comment edit)
+git status after throwaway change:
+ M calc/core.py
+?? JUNK-throwaway.txt
+
+>>> running gate.sh (expect: verify FAILS, rollback, exit 1)
+gate.sh: iter=1 verify="python3 -m unittest discover -s tests"
+gate.sh: running verify...
+.F
+======================================================================
+FAIL: test_multiply_fails (test_calc.TestMultiply.test_multiply_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/avi/Loops4You/loop-guardrails/skills/green-gate/example/sample-repo/tests/test_calc.py", line 17, in test_multiply_fails
+    self.assertEqual(multiply(2, 3), 6)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 5 != 6
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+FAILED (failures=1)
+gate.sh: verify FAILED (rc=1). Rolling back uncommitted changes to HEAD.
+HEAD is now at 87d169a initial
+Removing JUNK-throwaway.txt
+gate.sh: rolled back to HEAD. Committed history is untouched.
+gate.sh exit code: 1
+
+>>> git status after gate.sh (should be clean; junk gone)
+(clean if nothing above)
+
+>>> git log after (committed history unchanged: only 'initial')
+87d169a initial
+
+>>> proof JUNK-throwaway.txt was rolled back:
+JUNK-throwaway.txt removed by rollback
+
+>>> proof calc/core.py comment edit was rolled back:
+scratch edit removed by rollback
+
+ROLLBACK PATH COMPLETE: verify=FAIL, exit=1, uncommitted work reverted, history intact.

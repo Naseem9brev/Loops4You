@@ -1,0 +1,8 @@
+{
+  "iteration_count": 8,
+  "cumulative_cost_usd": 4.10,
+  "consecutive_failures": 3,
+  "status": "stop",
+  "stop_reason": "circuit breaker tripped: 3 consecutive failures, cumulative cost ceiling not yet hit but progress stalled",
+  "last_updated": "2025-05-14T02:34:00Z"
+}

@@ -1,0 +1,28 @@
+install: checking environment...
+install:   python3: Python 3.14.2
+install:   git:     git version 2.50.1 (Apple Git-155)
+install: installing skills into: /tmp/lg-install-test/myrepo/.claude/skills
+install:   refreshing existing skill: circuit-breaker
+install:   refreshing existing skill: done-criteria
+install:   refreshing existing skill: green-gate
+install:   refreshing existing skill: loop-ledger
+install:   refreshing existing skill: night-shift-report
+install: making scripts executable...
+install:   marked 6 script(s) executable
+install: backed up: /tmp/lg-install-test/myrepo/.claude/settings.json -> /tmp/lg-install-test/myrepo/.claude/settings.json.bak
+install: merged circuit-breaker + green-gate hooks into /tmp/lg-install-test/myrepo/.claude/settings.json
+install: claude hooks wired in: /tmp/lg-install-test/myrepo/.claude/settings.json
+
+install: DONE
+=========
+Agent:           claude
+Target repo:     /tmp/lg-install-test/myrepo
+Skills dir:      /tmp/lg-install-test/myrepo/.claude/skills
+Skills installed: circuit-breaker done-criteria green-gate loop-ledger night-shift-report
+Scripts chmod'd: 6
+Hooks:           circuit-breaker + green-gate wired into /tmp/lg-install-test/myrepo/.claude/settings.json
+
+Next steps:
+  1. Author a done.yaml in your repo (see skills/done-criteria/done.yaml).
+  2. Point \$LOOP_RUN_DIR at a writable dir for breaker/ledger state.
+  3. Run your guarded loop. See README.md for the full quickstart.

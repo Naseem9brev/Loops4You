@@ -1,0 +1,42 @@
+############################################################
+# (b) CHECKPOINT: fix bug -> verify PASSES -> commit green  #
+############################################################
+
+>>> git log before checkpoint
+87d169a initial
+
+>>> fixing calc/core.py: multiply returns a * b
+before:
+6:    return a + b
+15:    return a + b  # bug: should be a * b
+after:
+13:    check to roll back / fail against. Fix: return a * b.
+15:    return a * b
+
+>>> git status after fix
+ M calc/core.py
+
+>>> running gate.sh (expect: verify PASSES, checkpoint commit, exit 0)
+gate.sh: iter=1 verify="python3 -m unittest discover -s tests"
+gate.sh: running verify...
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+gate.sh: verify PASSED. Checkpoint committed: green: iter 1
+gate.sh: new HEAD=880378f
+gate.sh exit code: 0
+
+>>> git log after (should show 'green: iter 1' on top)
+880378f green: iter 1
+87d169a initial
+
+>>> git status after (clean, checkpoint committed)
+?? .green-gate-iter
+(clean if nothing above)
+
+>>> proof checkpoint commit exists:
+FOUND checkpoint commit: green: iter 1
+
+CHECKPOINT PATH COMPLETE: verify=PASS, exit=0, checkpoint committed.

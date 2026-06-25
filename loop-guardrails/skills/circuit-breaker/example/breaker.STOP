@@ -1,0 +1,2 @@
+circuit-breaker STOP
+reason: max_consecutive_failures breached: 3 >= 3

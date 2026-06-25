@@ -1,0 +1,8 @@
+{
+  "max_iterations": 30,
+  "max_cost_usd": 5.00,
+  "max_consecutive_failures": 3,
+  "no_progress_repeat": 3,
+  "no_progress_window": 10,
+  "hash_window": 20
+}

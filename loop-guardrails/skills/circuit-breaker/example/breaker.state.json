@@ -1,0 +1,22 @@
+{
+  "consecutive_failures": 3,
+  "cumulative_cost_usd": 0.45,
+  "iteration_count": 3,
+  "recent_hashes": [
+    {
+      "args": "pytest example/sample-repo/tests",
+      "hash": "2595a71c478233e8d2dac141a7045642ff610af45dd41faa7716984c60bddfc4",
+      "tool": "exec"
+    },
+    {
+      "args": "pytest example/sample-repo/tests",
+      "hash": "2595a71c478233e8d2dac141a7045642ff610af45dd41faa7716984c60bddfc4",
+      "tool": "exec"
+    },
+    {
+      "args": "pytest example/sample-repo/tests",
+      "hash": "2595a71c478233e8d2dac141a7045642ff610af45dd41faa7716984c60bddfc4",
+      "tool": "exec"
+    }
+  ]
+}
